@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Property Insurance Policy</title>
+    <!-- Load Tailwind CSS - Removed, as styles are now custom -->
+    <!-- Load Poppins font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- Original Custom Styles --- */
+        body {
+            font-family: 'Poppins', sans-serif; /* Changed font */
+            background-color: #f9fafb; /* Light gray background (Tailwind bg-gray-50) */
+        }
+
+        .form-group {
+            position: relative;
+            margin-top: 2.5rem; /* Increased margin-top for label space */
+        }
+
+        .form-input {
+            width: 100%;
+            border: 0;
+            border-bottom: 2px solid #d1d5db; /* Lighter grey bottom border (Tailwind border-gray-300) */
+            background-color: transparent;
+            color: #111827; /* Dark grey text (Tailwind text-gray-900) */
+            padding: 8px 0;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .form-label {
+            position: absolute;
+            top: 8px; /* Start position inside the input area */
+            left: 0;
+            font-size: 1rem;
+            color: #6b7280; /* Medium grey label color (Tailwind text-gray-500) */
+            pointer-events: none;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus + .form-label,
+        .form-input:not(:placeholder-shown) + .form-label {
+            top: -1.25rem; /* Move label above the input */
+            font-size: 0.875rem;
+            color: #7c3aed; /* Violet accent for focused label */
+        }
+        
+        /* Red border only for mobile number validation */
+        #mobile:focus:invalid {
+            border-bottom-color: #ef4444; /* Red border for invalid mobile */
+        }
+
+        .toggle-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center; /* Center content horizontally */
+            padding: 0.5rem 1.25rem;
+            border-radius: 9999px; /* pill shape */
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            width: 11rem; /* Fixed width for both buttons - Increased */
+        }
+
+        .toggle-btn.selected {
+            background-color: #6d28d9; /* Deep purple for selected (Tailwind bg-purple-700) */
+            color: white;
+            border: 2px solid #6d28d9; /* Match border to background */
+        }
+
+        .toggle-btn:not(.selected) {
+            background-color: #ede9fe; /* Light purple bg - Changed */
+            color: #5b21b6; /* Text for unselected (Tailwind text-purple-700) */
+            border: 2px solid #a78bfa; /* Light purple border (Tailwind border-purple-300) */
+        }
+        
+        .custom-checkbox:checked {
+            background-color: #7c3aed; /* Bright violet color for check */
+            border-color: #7c3aed;
+        }
+        
+        /* --- New Custom Classes (Translated from Tailwind) --- */
+
+        /* Utility */
+        .hidden {
+            display: none !important; /* Added !important to ensure it overrides other display properties */
+        }
+
+        /* Body */
+        .page-body {
+            color: #1f2937; /* text-gray-800 */
+            min-height: 100vh;
+            padding: 3rem 1rem; /* p-4 & py-12 */
+        }
+        @media (min-width: 768px) {
+            .page-body {
+                padding-top: 4rem; /* md:py-16 */
+                padding-bottom: 4rem;
+            }
+        }
+
+        /* Main Container */
+        .main-container {
+            width: 100%;
+            max-width: 72rem; /* max-w-6xl */
+            margin-left: auto;
+            margin-right: auto;
+            background-color: #f5f3ff; /* bg-violet-50 */
+            padding: 2rem; /* p-8 */
+            border-radius: 0.5rem; /* rounded-lg */
+        }
+        @media (min-width: 768px) {
+            .main-container {
+                padding: 3rem; /* md:p-12 */
+            }
+        }
+
+        .grid-wrapper {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 3rem; /* gap-12 */
+        }
+        @media (min-width: 768px) {
+            .grid-wrapper {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* Left Column */
+        .left-column {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .left-column-h1 {
+            font-size: 2.25rem; /* 4xl */
+            line-height: 2.5rem;
+            font-weight: 700; /* bold */
+            margin-bottom: 1rem; /* mb-4 */
+            color: #111827; /* gray-900 */
+        }
+        @media (min-width: 1024px) { /* lg */
+            .left-column-h1 {
+                font-size: 3rem; /* 5xl */
+                line-height: 1;
+            }
+        }
+        .left-column-p {
+            font-size: 1.125rem; /* text-lg */
+            line-height: 1.75rem;
+            color: #4b5563; /* gray-600 */
+            margin-bottom: 2rem; /* mb-8 */
+        }
+        .left-column-ul > * + * { /* space-y-4 */
+             margin-top: 1rem;
+        }
+        .list-item {
+            display: flex;
+            align-items: center;
+            font-size: 1.125rem; /* text-lg */
+            color: #374151; /* gray-700 */
+        }
+        .list-item-icon {
+            width: 1.5rem; /* w-6 */
+            height: 1.5rem; /* h-6 */
+            margin-right: 0.75rem; /* mr-3 */
+            color: #7c3aed; /* violet-600 */
+        }
+
+        /* Right Column (Form) */
+        .form-wrapper {
+            background-color: #ffffff;
+            padding: 2rem; /* p-8 */
+            border-radius: 0.5rem; /* rounded-lg */
+        }
+        .toggle-label {
+            display: block;
+            font-size: 1.125rem; /* text-lg */
+            color: #1f2937; /* gray-800 */
+            margin-bottom: 0.75rem; /* mb-3 */
+        }
+        .toggle-container {
+            display: flex;
+            gap: 1rem; /* gap-4 */
+        }
+        .toggle-icon {
+            width: 1.25rem; /* w-5 */
+            height: 1.25rem; /* h-5 */
+            margin-right: 0.5rem; /* mr-2 */
+        }
+        
+        /* Checkboxes */
+        .checkbox-container {
+            margin-top: 2rem; /* mt-8 */
+        }
+        .checkbox-container > * + * { /* space-y-4 */
+            margin-top: 1rem;
+        }
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+        }
+        .custom-checkbox {
+            height: 1.25rem; /* h-5 */
+            width: 1.25rem; /* w-5 */
+            border-radius: 0.25rem; /* rounded */
+            color: #7c3aed; /* text-violet-600 */
+            border: 1px solid #d1d5db; /* border-gray-300 */
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        .custom-checkbox:focus {
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.5); /* focus:ring-violet-500 */
+            outline: none;
+        }
+        .custom-checkbox:checked {
+            background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e");
+            background-size: 100% 100%;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+        .checkbox-label {
+            margin-left: 0.75rem; /* ml-3 */
+            display: block;
+            font-size: 0.875rem; /* text-sm */
+            color: #374151; /* gray-700 */
+        }
+
+        /* Form Step 2 */
+        .step2-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem; /* mb-6 */
+        }
+        .back-button {
+            color: #7c3aed; /* text-violet-600 */
+            transition-property: color;
+            transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+            transition-duration: 150ms;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+            line-height: 1; /* Aligns SVG */
+        }
+        .back-button:hover {
+            color: #5b21b6; /* hover:text-violet-800 */
+        }
+        .back-button-icon {
+            width: 1.5rem; /* w-6 */
+            height: 1.5rem; /* h-6 */
+        }
+        .step2-h2 {
+            font-size: 1.25rem; /* text-xl */
+            font-weight: 600; /* font-semibold */
+            color: #111827; /* text-gray-900 */
+            margin-left: 0.5rem; /* ml-2 */
+        }
+        .step2-h3 {
+            font-size: 1.125rem; /* text-lg */
+            font-weight: 500; /* font-medium */
+            color: #1f2937; /* text-gray-800 */
+            margin-bottom: 0.5rem; /* mb-2 */
+        }
+        .helper-text-link {
+            font-size: 0.875rem; /* text-sm */
+            color: #7c3aed; /* text-violet-600 */
+            cursor: pointer;
+        }
+        .helper-text-link:hover {
+            text-decoration: underline;
+        }
+        .content-section {
+            margin-top: 2rem; /* mt-8 */
+        }
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem; /* mb-2 */
+        }
+        .remove-button {
+            font-size: 0.875rem; /* text-sm */
+            color: #6b7280; /* text-gray-500 */
+            transition-property: color;
+            transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+            transition-duration: 150ms;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+        .remove-button:hover {
+            color: #dc2626; /* hover:text-red-600 */
+        }
+
+        /* Submit Button */
+        .submit-container {
+            margin-top: 2rem; /* mt-8 */
+        }
+        .submit-button {
+            width: 100%;
+            background-color: #7c3aed; /* bg-violet-600 */
+            color: #ffffff; /* text-white */
+            font-weight: 700; /* font-bold */
+            padding: 0.75rem 1.5rem; /* py-3 px-6 */
+            border-radius: 0.5rem; /* rounded-lg */
+            font-size: 1.125rem; /* text-lg */
+            transition-property: background-color;
+            transition-duration: 300ms;
+            border: none;
+            cursor: pointer;
+        }
+        .submit-button:hover {
+            background-color: #6d28d9; /* hover:bg-violet-700 */
+        }
+
+        /* Section 1: Why Customers Love Us */
+        .love-us-section {
+            width: 100%;
+            max-width: 72rem; /* max-w-6xl */
+            margin-left: auto;
+            margin-right: auto;
+            margin-top: 4rem; /* mt-16 */
+            padding-left: 1rem; /* px-4 */
+            padding-right: 1rem;
+        }
+        @media (min-width: 768px) {
+            .love-us-section {
+                margin-top: 6rem; /* md:mt-24 */
+            }
+        }
+        .section-h2 {
+            font-size: 1.875rem; /* 3xl */
+            font-weight: 700;
+            text-align: center;
+            color: #111827; /* gray-900 */
+            margin-bottom: 1rem; /* mb-4 */
+        }
+        @media (min-width: 768px) {
+            .section-h2 {
+                font-size: 2.25rem; /* md:text-4xl */
+            }
+        }
+        .section-p {
+            font-size: 1.125rem; /* text-lg */
+            color: #4b5563; /* gray-600 */
+            text-align: center;
+            margin-bottom: 3rem; /* mb-12 */
+        }
+        .features-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2.5rem; /* gap-10 */
+        }
+        @media (min-width: 768px) {
+            .features-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+        .feature-item {
+            text-align: center;
+        }
+        .feature-icon-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 4rem; /* h-16 */
+            width: 4rem; /* w-16 */
+            background-color: #ede9fe; /* bg-violet-100 */
+            border-radius: 9999px; /* rounded-full */
+            margin-left: auto;
+            margin-right: auto;
+            margin-bottom: 1rem; /* mb-4 */
+        }
+        .feature-icon {
+            width: 2rem; /* w-8 */
+            height: 2rem; /* h-8 */
+            color: #7c3aed; /* text-violet-600 */
+        }
+        .feature-h3 {
+            font-size: 1.25rem; /* text-xl */
+            font-weight: 600; /* font-semibold */
+            color: #111827; /* text-gray-900 */
+        }
+
+        /* Section 2: What is Home Insurance */
+        .what-is-section {
+            width: 100%;
+            margin-top: 4rem; /* mt-16 */
+            background-color: #f3f4f6; /* bg-gray-100 */
+            padding-top: 4rem; /* py-16 */
+            padding-bottom: 4rem;
+        }
+        @media (min-width: 768px) {
+            .what-is-section {
+                margin-top: 6rem; /* md:mt-24 */
+                padding-top: 6rem; /* md:py-24 */
+                padding-bottom: 6rem;
+            }
+        }
+        .what-is-container {
+            width: 100%;
+            max-width: 72rem; /* 6xl */
+            margin-left: auto;
+            margin-right: auto;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 3rem; /* gap-12 */
+            align-items: center;
+            padding-left: 1rem; /* px-4 */
+            padding-right: 1rem;
+        }
+        @media (min-width: 768px) {
+            .what-is-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        .what-is-illustration {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .illustration-svg {
+            width: 100%;
+            max-width: 28rem; /* max-w-md */
+        }
+        .what-is-content {
+            color: #374151; /* text-gray-700 */
+        }
+        .what-is-h2 {
+            font-size: 1.875rem; /* 3xl */
+            font-weight: 700;
+            color: #111827; /* gray-900 */
+            margin-bottom: 1.5rem; /* mb-6 */
+        }
+        @media (min-width: 768px) {
+            .what-is-h2 {
+                font-size: 2.25rem; /* md:text-4xl */
+            }
+        }
+        .what-is-p {
+            font-size: 1.125rem; /* text-lg */
+            margin-bottom: 1rem; /* mb-4 */
+        }
+        .what-is-p-last {
+            font-size: 1.125rem; /* text-lg */
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            /* bg-opacity-60 flex items-center justify-center p-4 z-50 */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 50;
+        }
+        .modal-content {
+            background-color: #ffffff;
+            padding: 2rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); /* shadow-lg */
+            max-width: 24rem; /* max-w-sm */
+            width: 100%;
+            text-align: center;
+        }
+        .modal-icon {
+            width: 4rem; /* w-16 */
+            height: 4rem; /* h-16 */
+            color: #22c55e; /* text-green-500 */
+            margin-left: auto;
+            margin-right: auto;
+            margin-bottom: 1rem; /* mb-4 */
+        }
+        .modal-h2 {
+            font-size: 1.5rem; /* 2xl */
+            font-weight: 700;
+            color: #111827; /* gray-900 */
+            margin-bottom: 0.5rem; /* mb-2 */
+        }
+        .modal-p {
+            color: #4b5563; /* gray-600 */
+            margin-bottom: 1.5rem; /* mb-6 */
+        }
+        .modal-button {
+            width: 100%;
+            background-color: #7c3aed; /* bg-violet-600 */
+            color: #ffffff; /* text-white */
+            font-weight: 700; /* font-bold */
+            padding: 0.5rem 1.5rem; /* py-2 px-6 */
+            border-radius: 0.5rem; /* rounded-lg */
+            font-size: 1.125rem; /* text-lg */
+            transition-property: background-color;
+            transition-duration: 300ms;
+            border: none;
+            cursor: pointer;
+        }
+        .modal-button:hover {
+            background-color: #6d28d9; /* hover:bg-violet-700 */
+        }
+
+    </style>
+</head>
+<body class="page-body">
+
+    <div class="main-container">
+        <div class="grid-wrapper">
+            
+            <!-- Left Column: Product Info -->
+            <div class="left-column">
+                <h1 class="left-column-h1">
+                    Property Protection Plan
+                </h1>
+                <p class="left-column-p">
+                    Comprehensive coverage for your most valuable asset
+                </p>
+                
+                <ul class="left-column-ul">
+                    <li class="list-item">
+                        <!-- Simple SVG for 'coverage' icon -->
+                        <svg class="list-item-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6-4h.01M9 16h.01"></path></svg>
+                        Coverage for owned & rented properties
+                    </li>
+                    <li class="list-item">
+                        <!-- Simple SVG for 'claims' icon -->
+                        <svg class="list-item-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        Streamlined claims process
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Right Column: Form -->
+            <div class="form-wrapper">
+                <form id="policyForm">
+                    
+                    <!-- Form Step 1: Contact Details -->
+                    <div id="formStep1">
+                        <!-- Toggle Feature -->
+                        <div>
+                            <label class="toggle-label">I am a</label>
+                            <div class="toggle-container">
+                                <!-- We use hidden radio inputs for form submission and JS to style the buttons -->
+                                <input type="radio" id="homeOwner" name="userType" value="homeOwner" class="hidden" checked>
+                                <label id="homeOwnerLabel" for="homeOwner" class="toggle-btn selected">
+                                    <!-- Check SVG -->
+                                    <svg class="toggle-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    Home owner
+                                </label>
+                                
+                                <input type="radio" id="tenant" name="userType" value="tenant" class="hidden">
+                                <label id="tenantLabel" for="tenant" class="toggle-btn">
+                                    <!-- Check SVG, visible -->
+                                    <svg class="toggle-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    Tenant
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Input Fields -->
+                        <div class="form-group">
+                            <input type="tel" id="mobile" name="mobile" class="form-input" placeholder=" " required pattern="\d{10}" title="Please enter a 10-digit mobile number (e.g., 1234567890)">
+                            <label for="mobile" class="form-label">Mobile number*</label>
+                        </div>
+
+                        <div class="form-group">
+                            <input type="email" id="email" name="email" class="form-input" placeholder=" " type="email">
+                            <label for="email" class="form-label">Email</label>
+                        </div>
+
+                        <div class="form-group">
+                            <input type="text" id="zipcode" name="zipcode" class="form-input" placeholder=" " required>
+                            <label for="zipcode" class="form-label">ZIP Code*</label>
+                        </div>
+
+                        <!-- Checkboxes -->
+                        <div class="checkbox-container">
+                            <div class="checkbox-item">
+                                <input id="terms" name="terms" type="checkbox" class="custom-checkbox" checked>
+                                <label for="terms" class="checkbox-label">
+                                    I agree to the terms and conditions
+                                </label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input id="sms" name="sms" type="checkbox" class="custom-checkbox" checked>
+                                <label for="sms" class="checkbox-label">
+                                    I want to get my quote and policy details via SMS
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- END: Form Step 1 -->
+
+                    <!-- Form Step 2: Building Details -->
+                    <div id="formStep2" class="hidden">
+                        <div class="step2-header">
+                            <button type="button" id="backButton" class="back-button">
+                                <svg class="back-button-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                            </button>
+                            <h2 class="step2-h2">Please enter building details</h2>
+                        </div>
+
+                        <!-- Building Section -->
+                        <h3 class="step2-h3">Building</h3>
+                        <div class="form-group">
+                            <input type="number" id="carpetArea" name="carpetArea" class="form-input" placeholder=" " required>
+                            <label for="carpetArea" class="form-label">Enter carpet area (sqft)*</label>
+                        </div>
+
+                        <div class="form-group">
+                            <input type="number" id="constructionCost" name="constructionCost" class="form-input" placeholder=" " required>
+                            <label for="constructionCost" class="form-label">Cost of construction (per sqft)*</label>
+                        </div>
+                        <span class="helper-text-link">What is this value of structure?</span>
+
+                        <!-- Content Section -->
+                        <div id="contentSection" class="content-section">
+                            <div class="content-header">
+                                <h3 class="step2-h3">Content</h3>
+                                <button type="button" id="removeContentBtn" class="remove-button">Remove</button>
+                            </div>
+                            <div class="form-group">
+                                <input type="number" id="contentValue" name="contentValue" class="form-input" placeholder=" " required>
+                                <label for="contentValue" class="form-label">Enter value of content*</label>
+                            </div>
+                            <span class="helper-text-link">What is this?</span>
+                        </div>
+                    </div>
+                    <!-- END: Form Step 2 -->
+
+
+                    <!-- Proceed/Submit Button -->
+                    <div class="submit-container">
+                        <button type="submit" id="submitButton" class="submit-button">
+                            Proceed
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- START: New Section 1 - Why Customers Love Us -->
+    <div class="love-us-section">
+        <h2 class="section-h2">
+            Why our customers love us
+        </h2>
+        <p class="section-p">
+            And, we think you will too.
+        </p>
+        
+        <div class="features-grid">
+            <!-- Feature 1 -->
+            <div class="feature-item">
+                <div class="feature-icon-wrapper">
+                    <svg class="feature-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <h3 class="feature-h3">Coverage against multiple risks</h3>
+            </div>
+            
+            <!-- Feature 2 -->
+            <div class="feature-item">
+                <div class="feature-icon-wrapper">
+                    <svg class="feature-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3" />
+                    </svg>
+                </div>
+                <h3 class="feature-h3">Online policy issuance; no paperwork</h3>
+            </div>
+            
+            <!-- Feature 3 -->
+            <div class="feature-item">
+                <div class="feature-icon-wrapper">
+                    <svg class="feature-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+                    </svg>
+                </div>
+                <h3 class="feature-h3">Countrywide service network</h3>
+            </div>
+        </div>
+    </div>
+    <!-- END: New Section 1 -->
+
+    <!-- START: New Section 2 - What is Home Insurance -->
+    <div class="what-is-section">
+        <div class="what-is-container">
+            <!-- Illustration -->
+            <div class="what-is-illustration">
+                <svg class="illustration-svg" viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Document -->
+                    <rect x="10" y="20" width="180" height="120" rx="8" fill="white" stroke="#e5e7eb" stroke-width="2"/>
+                    <rect x="20" y="30" width="160" height="100" rx="4" fill="#f9fafb"/>
+                    
+                    <!-- House -->
+                    <path d="M50 90 H 150 V 60 L 100 35 L 50 60 V 90 Z" fill="white" stroke="#a78bfa" stroke-width="2"/>
+                    <!-- Roof -->
+                    <path d="M45 62 L 100 32 L 155 62" fill="#7c3aed" stroke="#7c3aed" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+                    
+                    <!-- Door -->
+                    <rect x="90" y="70" width="20" height="30" fill="#7c3aed" rx="2"/>
+                    
+                    <!-- Windows -->
+                    <rect x="60" y="70" width="20" height="20" fill="#60a5fa" rx="2"/>
+                    <rect x="120" y="70" width="20" height="20" fill="#60a5fa" rx="2"/>
+                </svg>
+            </div>
+            
+            <!-- Content -->
+            <div class="what-is-content">
+                <h2 class="what-is-h2">
+                    What is home insurance?
+                </h2>
+                <p class="what-is-p">
+                    Home insurance, or property insurance, covers your residence against a wide range of perils. It's natural to want the best for your home, because home is where the heart is. However, unforeseen risks can come knocking at any time.
+                </p>
+                <p class="what-is-p">
+                    In the past, events like wildfires, floods, hurricanes, or earthquakes have caused irreparable damage to homes across the country. Just one incident can cause a lot of damage to your house and its contents.
+                </p>
+                <p class="what-is-p-last">
+                    Even if you live in a region that's not prone to natural disasters, your home may still be exposed to other risks. For example, faulty wiring and kitchen fires are unexpected threats to your abode. That's why having a home insurance policy is crucial to financial safety in the face of risks.
+                </p>
+            </div>
+        </div>
+    </div>
+    <!-- END: New Section 2 -->
+
+
+    <!-- Success Modal -->
+    <div id="successOverlay" style="background-color: rgb(0 0 0 / 74%);" class="modal-overlay hidden">
+        <div id="successModal" class="modal-content">
+            <!-- Checkmark Icon -->
+            <svg class="modal-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            <h2 class="modal-h2">Success!</h2>
+            <p class="modal-p">Form is submitted successfully.</p>
+            <button id="closeModalBtn" class="modal-button">
+                Close
+            </button>
+        </div>
+    </div>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            let currentStep = 1;
+
+            const homeOwnerLabel = document.getElementById('homeOwnerLabel');
+            const tenantLabel = document.getElementById('tenantLabel');
+            const homeOwnerCheck = homeOwnerLabel.querySelector('svg');
+            const tenantCheck = tenantLabel.querySelector('svg');
+            
+            // Get Radio buttons for change event
+            const homeOwnerRadio = document.getElementById('homeOwner');
+            const tenantRadio = document.getElementById('tenant');
+
+            // --- Form Step Elements ---
+            const policyForm = document.getElementById('policyForm');
+            const formStep1 = document.getElementById('formStep1');
+            const formStep2 = document.getElementById('formStep2');
+            const submitButton = document.getElementById('submitButton');
+            const backButton = document.getElementById('backButton');
+            
+            // --- Step 2 Elements ---
+            const contentSection = document.getElementById('contentSection');
+            const removeContentBtn = document.getElementById('removeContentBtn');
+            const contentValueInput = document.getElementById('contentValue');
+
+            // --- Modal Elements ---
+            const successOverlay = document.getElementById('successOverlay');
+            const closeModalBtn = document.getElementById('closeModalBtn');
+
+            // --- Input Fields for Validation ---
+            const mobileInput = document.getElementById('mobile');
+            const zipcodeInput = document.getElementById('zipcode');
+            const carpetAreaInput = document.getElementById('carpetArea');
+            const constructionCostInput = document.getElementById('constructionCost');
+
+
+            // Function to update toggle styles
+            function updateToggleRobust() {
+                if (document.getElementById('homeOwner').checked) {
+                    homeOwnerLabel.classList.add('selected');
+                    homeOwnerCheck.style.color = 'white';
+                    
+                    tenantLabel.classList.remove('selected');
+                    tenantCheck.style.color = '#5b21b6'; // text-purple-700
+                } else {
+                    tenantLabel.classList.add('selected');
+                    tenantCheck.style.color = 'white';
+                    
+                    homeOwnerLabel.classList.remove('selected');
+                    homeOwnerCheck.style.color = '#5b21b6'; // text-purple-700
+                }
+            }
+
+
+            // Add CHANGE listeners to the RADIO BUTTONS for single-click toggle
+            homeOwnerRadio.addEventListener('change', updateToggleRobust);
+            tenantRadio.addEventListener('change', updateToggleRobust);
+
+            // --- Form Navigation Functions ---
+            function goToStep2() {
+                // Hide Step 1, Show Step 2
+                formStep1.classList.add('hidden');
+                formStep2.classList.remove('hidden');
+                submitButton.textContent = 'Submit';
+                
+                // Manage required fields for validation
+                mobileInput.required = false;
+                zipcodeInput.required = false;
+                carpetAreaInput.required = true;
+                constructionCostInput.required = true;
+                // Only require contentValue if it's visible
+                contentValueInput.required = !contentSection.classList.contains('hidden');
+
+                currentStep = 2;
+            }
+
+            function goToStep1() {
+                // Hide Step 2, Show Step 1
+                formStep2.classList.add('hidden');
+                formStep1.classList.remove('hidden');
+                submitButton.textContent = 'Proceed';
+
+                // Manage required fields for validation
+                mobileInput.required = true;
+                zipcodeInput.required = true;
+                carpetAreaInput.required = false;
+                constructionCostInput.required = false;
+                contentValueInput.required = false;
+
+                currentStep = 1;
+            }
+
+            // --- Validation Functions ---
+            function validateStep1() {
+                // Use HTML5 validation UI
+                if (!policyForm.checkValidity()) {
+                     policyForm.reportValidity();
+                     return false;
+                }
+                return true;
+            }
+
+            function validateStep2() {
+                 if (!policyForm.checkValidity()) {
+                     policyForm.reportValidity();
+                     return false;
+                }
+                return true;
+            }
+
+            // Handle form submission
+            policyForm.addEventListener('submit', function (e) {
+                e.preventDefault(); // Prevent actual submission
+                
+                if (currentStep === 1) {
+                    // Validate Step 1
+                    if (validateStep1()) {
+                        goToStep2();
+                    }
+                } else {
+                    // Validate Step 2
+                    if (validateStep2()) {
+                        // Gather form data
+                        const formData = new FormData(this);
+                        const data = Object.fromEntries(formData.entries());
+                        console.log('Form Data:', data);
+
+                        // Show the success modal
+                        successOverlay.classList.remove('hidden');
+
+                        // Reset the form and go back to step 1
+                        policyForm.reset();
+                        document.querySelectorAll('.form-input').forEach(input => input.blur());
+                        updateToggleRobust(); // Use robust toggle
+                        goToStep1();
+                        
+                        // Ensure content section is visible again after reset
+                        contentSection.classList.remove('hidden');
+                    }
+                }
+            });
+
+            // Back button click
+            backButton.addEventListener('click', goToStep1);
+
+            // Remove Content button click
+            removeContentBtn.addEventListener('click', function() {
+                contentSection.classList.add('hidden');
+                contentValueInput.required = false; // No longer required if hidden
+                contentValueInput.value = ''; // Clear value
+            });
+
+
+            // Close modal button
+            closeModalBtn.addEventListener('click', function() {
+                successOverlay.classList.add('hidden');
+            });
+
+            // Close modal by clicking overlay
+            successOverlay.addEventListener('click', function(e) {
+                // Check if the click is on the overlay itself, not the modal content
+                if (e.target === successOverlay) {
+                    successOverlay.classList.add('hidden');
+                }
+            });
+
+            // This ensures labels for pre-filled inputs are also floated
+            document.querySelectorAll('.form-input').forEach(input => {
+                if (input.value) {
+                    input.classList.add('has-value');
+                }
+            });
+            
+            // Set initial required fields for Step 1
+            goToStep1();
+
+            // Set initial checkmark colors on load
+            updateToggleRobust(); // Use robust toggle
+        });
+    </script>
+
+</body>
+</html>
+
